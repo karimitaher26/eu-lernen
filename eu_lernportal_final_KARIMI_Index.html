@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EU Lernportal Final</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Inter,Arial,sans-serif; color:white;
+  background:linear-gradient(135deg,#0f172a 0%, #123b6d 46%, #2563eb 100%);
+}
+.wrap{max-width:1120px; margin:0 auto; padding:32px 18px 60px}
+.hero,.box{
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(10px); border-radius:28px; padding:28px; box-shadow:0 14px 35px rgba(0,0,0,.18)
+}
+.hero h1{margin:0 0 12px; font-size:clamp(30px,4vw,52px)}
+.hero p{margin:0; color:#dbeafe; line-height:1.7; font-size:18px; max-width:850px}
+.actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:22px}
+.actions a{
+  text-decoration:none; background:white; color:#123b6d; padding:13px 18px; border-radius:999px; font-weight:800;
+  box-shadow:0 10px 22px rgba(0,0,0,.16)
+}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; margin-top:24px}
+.box h2{margin-top:0}
+.box p,.box li{color:#e2e8f0; line-height:1.65}
+.badge{
+  display:inline-block; background:#dbeafe; color:#123b6d; padding:8px 12px; border-radius:999px; font-weight:800; margin:6px 8px 0 0;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>EU Lernportal</h1>
+    <p>Hier ist deine neue Endversion: ein schöneres PDF, ein <strong>Mehrfachauswahl-Quiz mit 16 Fragen</strong> und ein <strong>Swipe-Lernmodus</strong> mit vielen Karteikarten. Karten, die du noch nicht kannst, kommen automatisch wieder, bis du sie schließlich als gewusst markierst.</p>
+    <div class="actions">
+      <a href="Faktenblatt_EU_Institutionen_Final.pdf">PDF öffnen</a>
+      <a href="eu_quiz_mehrfach.html">Quiz starten</a>
+      <a href="eu_karteikarten_swipe.html">Karteikarten starten</a>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="box">
+      <h2>Quiz</h2>
+      <p>16 Fragen, Mehrfachauswahl pro Frage, von 0 bis 4 richtigen Antworten. Eine Frage zählt nur dann als richtig, wenn deine Auswahl exakt stimmt.</p>
+      <span class="badge">16 Fragen</span>
+      <span class="badge">Mehrfachauswahl</span>
+      <span class="badge">Erklärungen</span>
+    </div>
+    <div class="box">
+      <h2>Karteikarten</h2>
+      <p>Es wird immer nur eine Karte angezeigt. Nach links heißt: noch lernen. Nach rechts heißt: weiß ich. Karten von links tauchen später erneut auf.</p>
+      <span class="badge">1 Karte sichtbar</span>
+      <span class="badge">Swipe-Logik</span>
+      <span class="badge">Wiederholungssystem</span>
+    </div>
+    <div class="box">
+      <h2>Faktenblatt</h2>
+      <p>Das PDF fasst die Aufgaben, Unterschiede und die Bedeutung von EuGH und Rechnungshof übersichtlich zusammen und verweist auf die Lernseiten.</p>
+      <span class="badge">PDF</span>
+      <span class="badge">Übersichtlich</span>
+      <span class="badge">Schulgeeignet</span>
+    </div>
+  </section>
+</div>
+</body>
+</html>
