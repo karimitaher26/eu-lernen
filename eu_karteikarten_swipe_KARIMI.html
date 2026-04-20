@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EU Karteikarten - Swipe Lernmodus</title>
+<style>
+:root{
+  --bg1:#0f172a; --bg2:#123b6d; --bg3:#2563eb;
+  --red:#ef4444; --green:#22c55e; --white:#ffffff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Inter,Arial,sans-serif; color:white;
+  background:linear-gradient(135deg,var(--bg1) 0%, var(--bg2) 48%, var(--bg3) 100%);
+}
+.wrap{max-width:1100px; margin:0 auto; padding:28px 18px 50px}
+.hero{
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(10px); border-radius:28px; padding:26px; box-shadow:0 14px 35px rgba(0,0,0,.18)
+}
+h1{margin:0 0 10px; font-size:clamp(28px,4vw,48px)}
+.lead{margin:0; color:#dbeafe; line-height:1.6; max-width:860px}
+.nav{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px}
+.nav a,.actionBtn{
+  text-decoration:none; background:white; color:#123b6d; padding:12px 18px; border-radius:999px;
+  font-weight:800; border:none; cursor:pointer; box-shadow:0 10px 22px rgba(0,0,0,.16)
+}
+.board{
+  margin-top:24px; display:grid; grid-template-columns: minmax(280px, 680px) 1fr; gap:20px; align-items:start;
+}
+.stack{
+  position:relative; height:540px; display:flex; align-items:center; justify-content:center;
+}
+.bgCard{
+  position:absolute; width:min(92vw, 520px); height:360px; border-radius:28px;
+  background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.16);
+}
+.bgCard.one{transform:translateY(16px) scale(.96); opacity:.35}
+.bgCard.two{transform:translateY(8px) scale(.98); opacity:.5}
+.cardWrap{
+  width:min(92vw, 520px); height:360px; perspective:1500px; position:relative;
+}
+.flashcard{
+  width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.2,.8,.2,1), left .35s ease, opacity .35s ease;
+  border-radius:28px; cursor:grab; touch-action:none;
+}
+.flashcard.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute; inset:0; border-radius:28px; backface-visibility:hidden;
+  box-shadow:0 18px 40px rgba(0,0,0,.22); padding:24px; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden;
+}
+.front{
+  background:linear-gradient(145deg,#ffffff 0%, #eff6ff 65%, #dbeafe 100%); color:#0f172a;
+}
+.back{
+  background:linear-gradient(145deg,#123b6d 0%, #2563eb 100%); color:white; transform:rotateY(180deg);
+}
+.tag{
+  font-size:12px; letter-spacing:.09em; text-transform:uppercase; font-weight:900; color:#2563eb;
+}
+.back .tag{color:#bfdbfe}
+.content{
+  font-size:clamp(22px,3.4vw,32px); font-weight:900; line-height:1.25;
+}
+.answer{
+  font-size:clamp(18px,2.4vw,24px); line-height:1.45; font-weight:700;
+}
+.hint{font-size:13px; opacity:.82}
+.overlay{
+  position:absolute; inset:0; border-radius:28px; display:flex; align-items:center; justify-content:center; pointer-events:none;
+  font-size:30px; font-weight:900; letter-spacing:.05em; opacity:0; transition:opacity .15s ease; color:white;
+}
+.overlay.red{background:rgba(239,68,68,.76)}
+.overlay.green{background:rgba(34,197,94,.76)}
+.panel{
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); border-radius:28px; padding:22px;
+}
+.stats{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px}
+.stat{
+  background:rgba(255,255,255,.14); border-radius:18px; padding:16px;
+}
+.stat strong{display:block; font-size:28px}
+.muted{color:#dbeafe; line-height:1.6}
+.actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:16px}
+.tip{margin-top:16px; font-size:14px; color:#dbeafe}
+.done{
+  display:none; margin-top:18px; background:rgba(34,197,94,.2); border:1px solid rgba(34,197,94,.34);
+  border-radius:20px; padding:18px;
+}
+@media (max-width: 880px){
+  .board{grid-template-columns:1fr}
+  .stack{height:470px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>Swipe-Karteikarten</h1>
+    <p class="lead">Es wird immer nur <strong>eine Karte</strong> angezeigt. Klick auf die Karte zum Umdrehen. Wische dann <strong>nach links</strong> oder drück <strong>Noch lernen</strong>, wenn du sie nicht wusstest. Wische <strong>nach rechts</strong> oder drück <strong>Weiß ich</strong>, wenn du sie kannst. Karten von links kommen später wieder - so lange, bis du sie nach rechts bestätigst.</p>
+    <div class="nav">
+      <a href="eu_lernportal_final.html">Startseite</a>
+      <a href="eu_quiz_mehrfach.html">Zum Quiz</a>
+      <a href="Faktenblatt_EU_Institutionen_Final.pdf">PDF</a>
+    </div>
+  </section>
+
+  <section class="board">
+    <div class="stack">
+      <div class="bgCard one"></div>
+      <div class="bgCard two"></div>
+      <div class="cardWrap">
+        <div class="flashcard" id="flashcard">
+          <div class="face front">
+            <div class="tag" id="frontTag">Karte</div>
+            <div class="content" id="frontText"></div>
+            <div class="hint">Tippen zum Umdrehen</div>
+          </div>
+          <div class="face back">
+            <div class="tag">Antwort</div>
+            <div class="answer" id="backText"></div>
+            <div class="hint">Wische links = noch lernen, rechts = weiß ich</div>
+          </div>
+          <div class="overlay red" id="overlayRed">NOCH LERNEN</div>
+          <div class="overlay green" id="overlayGreen">WEISS ICH</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="stats">
+        <div class="stat"><div class="muted">Noch im Stapel</div><strong id="remainingCount">0</strong></div>
+        <div class="stat"><div class="muted">Schon gewusst</div><strong id="knownCount">0</strong></div>
+      </div>
+      <div class="muted">
+        Wenn du eine Karte nach links schiebst, wird sie hinten wieder eingereiht und taucht später nochmal auf.
+        Erst wenn du sie nach rechts schiebst, verschwindet sie endgültig aus der Runde.
+      </div>
+      <div class="actions">
+        <button class="actionBtn" onclick="swipeLeft()">Noch lernen</button>
+        <button class="actionBtn" onclick="flipCard()">Umdrehen</button>
+        <button class="actionBtn" onclick="swipeRight()">Weiß ich</button>
+      </div>
+      <div class="actions">
+        <button class="actionBtn" onclick="restartDeck()">Neu starten</button>
+      </div>
+      <div class="tip">Tastatur: Pfeil links = Noch lernen, Pfeil rechts = Weiß ich, Leertaste = Umdrehen.</div>
+      <div class="done" id="doneBox">
+        <strong>Stark - du hast alle Karten geschafft.</strong><br>
+        Alle Karten wurden am Ende nach rechts bestätigt.
+      </div>
+    </aside>
+  </section>
+</div>
+
+<script>
+const masterCards = [
+  {q:"Was ist die Hauptaufgabe des EuGH?", a:"Er sorgt dafür, dass das EU-Recht in allen Mitgliedstaaten einheitlich ausgelegt und angewendet wird."},
+  {q:"Wo sitzt der Europäische Gerichtshof?", a:"In Luxemburg."},
+  {q:"Warum ist der EuGH wichtig?", a:"Weil er Rechtssicherheit schafft und verhindert, dass EU-Recht in jedem Land anders verstanden wird."},
+  {q:"Was ist ein Vorabentscheidungsverfahren?", a:"Ein Verfahren, bei dem nationale Gerichte dem EuGH Fragen zum EU-Recht stellen."},
+  {q:"Was ist ein Vertragsverletzungsverfahren?", a:"Ein Verfahren gegen einen Mitgliedstaat, wenn dieser gegen EU-Recht verstößt."},
+  {q:"Was prüft der EuGH bei einer Nichtigkeitsklage?", a:"Ob Rechtsakte von EU-Institutionen rechtmäßig sind."},
+  {q:"Womit beschäftigt sich der EuGH grundsätzlich?", a:"Mit Rechtsfragen des EU-Rechts."},
+  {q:"Wer ist beim EuGH vertreten?", a:"Grundsätzlich jeder EU-Mitgliedstaat durch einen Richter."},
+  {q:"Was machen Generalanwälte beim EuGH?", a:"Sie geben in wichtigen Fällen rechtliche Stellungnahmen ab."},
+  {q:"Wie stärkt der EuGH die Rechtsstaatlichkeit?", a:"Er sorgt dafür, dass EU-Regeln verbindlich und einheitlich gelten."},
+
+  {q:"Was ist der Europäische Rechnungshof?", a:"Das Kontrollorgan der EU für Einnahmen, Ausgaben und den Umgang mit EU-Geldern."},
+  {q:"Ist der Rechnungshof ein echtes Gericht?", a:"Nein. Trotz seines Namens ist er kein klassisches Gericht."},
+  {q:"Wo sitzt der Europäische Rechnungshof?", a:"Ebenfalls in Luxemburg."},
+  {q:"Was kontrolliert der Rechnungshof?", a:"Ob Einnahmen und Ausgaben der EU korrekt erfasst werden und ob EU-Gelder ordnungsgemäß verwendet werden."},
+  {q:"Was bedeutet Wirtschaftlichkeit beim Rechnungshof?", a:"Dass Mittel sparsam, sinnvoll und effizient eingesetzt werden."},
+  {q:"Warum ist der Rechnungshof wichtig?", a:"Weil er Transparenz schafft und den verantwortungsvollen Umgang mit EU-Geld kontrolliert."},
+  {q:"Was veröffentlicht der Rechnungshof?", a:"Prüfberichte und Empfehlungen."},
+  {q:"Wer ist im Rechnungshof vertreten?", a:"Grundsätzlich jeder Mitgliedstaat mit einem Mitglied."},
+  {q:"Was kann der Rechnungshof sichtbar machen?", a:"Fehler, Unregelmäßigkeiten, Risiken und mögliche Verschwendung."},
+  {q:"Womit beschäftigt sich der Rechnungshof grundsätzlich?", a:"Mit Geld, Kontrolle und Transparenz."},
+
+  {q:"Was ist der wichtigste Unterschied zwischen EuGH und Rechnungshof?", a:"Der EuGH befasst sich mit Recht, der Rechnungshof mit Geld und Finanzkontrolle."},
+  {q:"Was haben EuGH und Rechnungshof gemeinsam?", a:"Beide sind wichtige EU-Institutionen und beide sitzen in Luxemburg."},
+  {q:"Warum schaffen beide Institutionen Vertrauen in die EU?", a:"Weil der EuGH Rechtssicherheit stärkt und der Rechnungshof Transparenz bei Finanzen schafft."},
+  {q:"Welche Institution entscheidet über Rechtsfragen des EU-Rechts?", a:"Der Europäische Gerichtshof."},
+  {q:"Welche Institution prüft die Verwendung von EU-Geldern?", a:"Der Europäische Rechnungshof."},
+  {q:"Warum wäre der EuGH ohne einheitliche Auslegung wichtig?", a:"Weil sonst jedes Land EU-Recht unterschiedlich anwenden könnte."},
+  {q:"Warum ist die Arbeit des Rechnungshofs für Bürger wichtig?", a:"Weil öffentliche Gelder sauber und sinnvoll verwendet werden müssen."},
+  {q:"Was bedeutet Rechtssicherheit in diesem Zusammenhang?", a:"Dass Regeln klar, verlässlich und für alle Mitgliedstaaten verbindlich gelten."},
+  {q:"Was bedeutet Transparenz in diesem Zusammenhang?", a:"Dass nachvollziehbar wird, wie mit EU-Geldern umgegangen wird."},
+  {q:"Welche Institution hilft nationalen Gerichten bei EU-Rechtsfragen?", a:"Der EuGH über Vorabentscheidungsverfahren."},
+
+  {q:"Kann der EuGH Mitgliedstaaten bei Verstößen gegen EU-Recht befassen?", a:"Ja, zum Beispiel im Rahmen von Vertragsverletzungsverfahren."},
+  {q:"Ist Finanzkontrolle die Hauptaufgabe des EuGH?", a:"Nein. Das ist die Aufgabe des Rechnungshofs."},
+  {q:"Ist die Auslegung von EU-Recht die Hauptaufgabe des Rechnungshofs?", a:"Nein. Das ist die Aufgabe des EuGH."},
+  {q:"Welche Institution arbeitet mit Prüfberichten?", a:"Der Europäische Rechnungshof."},
+  {q:"Welche Institution arbeitet mit Urteilen?", a:"Der Europäische Gerichtshof."},
+  {q:"Was prüft der Rechnungshof außer reinen Zahlen?", a:"Auch, ob Geld wirksam und wirtschaftlich eingesetzt wurde."},
+  {q:"Was ist der Kern des Vorabentscheidungsverfahrens?", a:"Nationale Gerichte holen sich eine verbindliche Auslegung des EU-Rechts."},
+  {q:"Warum kann man sagen: EuGH = Recht?", a:"Weil er sich mit Rechtsfragen, Urteilen und der Auslegung des EU-Rechts beschäftigt."},
+  {q:"Warum kann man sagen: Rechnungshof = Kontrolle?", a:"Weil er die Verwendung von EU-Mitteln prüft und darüber berichtet."},
+  {q:"Welche zwei Begriffe sollte man sich als Merksatz merken?", a:"EuGH = Recht, Rechnungshof = Geldkontrolle."}
+];
+
+let deck = [];
+let known = 0;
+let current = null;
+let cardNumber = 0;
+const flashcard = document.getElementById('flashcard');
+const frontText = document.getElementById('frontText');
+const backText = document.getElementById('backText');
+const frontTag = document.getElementById('frontTag');
+const remainingCount = document.getElementById('remainingCount');
+const knownCount = document.getElementById('knownCount');
+const overlayRed = document.getElementById('overlayRed');
+const overlayGreen = document.getElementById('overlayGreen');
+const doneBox = document.getElementById('doneBox');
+
+function shuffle(arr){
+  const copy = [...arr];
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+function restartDeck(){
+  deck = shuffle(masterCards).map((c, idx) => ({...c, id: idx}));
+  known = 0;
+  cardNumber = 0;
+  doneBox.style.display = 'none';
+  showNextCard();
+}
+function updateStats(){
+  remainingCount.textContent = deck.length;
+  knownCount.textContent = known;
+}
+function showNextCard(){
+  flashcard.classList.remove('flipped');
+  flashcard.style.left = '0px';
+  flashcard.style.opacity = '1';
+  overlayRed.style.opacity = '0';
+  overlayGreen.style.opacity = '0';
+  updateStats();
+
+  if(deck.length === 0){
+    current = null;
+    frontTag.textContent = "Fertig";
+    frontText.textContent = "Du hast alle Karten geschafft.";
+    backText.textContent = "Starte das Deck neu, wenn du nochmal lernen willst.";
+    doneBox.style.display = 'block';
+    return;
+  }
+
+  current = deck[0];
+  cardNumber++;
+  frontTag.textContent = "Karte";
+  frontText.textContent = current.q;
+  backText.textContent = current.a;
+}
+function flipCard(){
+  if(!current) return;
+  flashcard.classList.toggle('flipped');
+}
+function animateSwipe(direction){
+  if(!current) return;
+  const toRight = direction === 'right';
+  if(toRight){
+    overlayGreen.style.opacity = '1';
+    flashcard.style.left = '220px';
+  } else {
+    overlayRed.style.opacity = '1';
+    flashcard.style.left = '-220px';
+  }
+  flashcard.style.opacity = '0';
+  setTimeout(() => {
+    const card = deck.shift();
+    if(toRight){
+      known++;
+    } else {
+      deck.push(card);
+    }
+    showNextCard();
+  }, 320);
+}
+function swipeLeft(){ animateSwipe('left'); }
+function swipeRight(){ animateSwipe('right'); }
+
+let startX = 0, currentX = 0, dragging = false;
+flashcard.addEventListener('click', (e) => {
+  if(dragging) return;
+  if(Math.abs(currentX - startX) < 8) flipCard();
+});
+flashcard.addEventListener('pointerdown', (e) => {
+  dragging = true;
+  startX = e.clientX;
+  currentX = e.clientX;
+  flashcard.setPointerCapture(e.pointerId);
+});
+flashcard.addEventListener('pointermove', (e) => {
+  if(!dragging || !current) return;
+  currentX = e.clientX;
+  const dx = currentX - startX;
+  flashcard.style.left = dx + 'px';
+  flashcard.style.opacity = String(Math.max(0.55, 1 - Math.abs(dx) / 450));
+  if(dx > 40){
+    overlayGreen.style.opacity = String(Math.min(0.95, dx / 130));
+    overlayRed.style.opacity = '0';
+  } else if(dx < -40){
+    overlayRed.style.opacity = String(Math.min(0.95, Math.abs(dx) / 130));
+    overlayGreen.style.opacity = '0';
+  } else {
+    overlayRed.style.opacity = '0';
+    overlayGreen.style.opacity = '0';
+  }
+});
+flashcard.addEventListener('pointerup', (e) => {
+  if(!dragging) return;
+  const dx = currentX - startX;
+  dragging = false;
+  if(dx > 120) swipeRight();
+  else if(dx < -120) swipeLeft();
+  else {
+    flashcard.style.left = '0px';
+    flashcard.style.opacity = '1';
+    overlayRed.style.opacity = '0';
+    overlayGreen.style.opacity = '0';
+  }
+});
+window.addEventListener('keydown', (e) => {
+  if(e.code === 'ArrowLeft'){ e.preventDefault(); swipeLeft(); }
+  if(e.code === 'ArrowRight'){ e.preventDefault(); swipeRight(); }
+  if(e.code === 'Space'){ e.preventDefault(); flipCard(); }
+});
+
+restartDeck();
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EU Quiz - Mehrfachauswahl</title>
+<style>
+:root{
+  --bg1:#0f172a; --bg2:#123b6d; --bg3:#2563eb; --card:#ffffff;
+  --text:#0f172a; --muted:#475569; --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Inter,Arial,sans-serif; color:white;
+  background:linear-gradient(135deg,var(--bg1) 0%, var(--bg2) 46%, var(--bg3) 100%);
+}
+.wrap{max-width:1120px; margin:0 auto; padding:30px 18px 60px}
+.hero{
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(10px); border-radius:28px; padding:28px;
+  box-shadow:0 14px 35px rgba(0,0,0,.18)
+}
+h1{margin:0 0 10px; font-size:clamp(28px,4vw,48px)}
+.lead{margin:0; color:#dbeafe; max-width:850px; line-height:1.6}
+.nav{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px}
+.nav a,.btn{
+  text-decoration:none; background:white; color:#123b6d; padding:12px 18px;
+  border-radius:999px; font-weight:800; border:none; cursor:pointer;
+  box-shadow:0 10px 22px rgba(0,0,0,.16)
+}
+.info{
+  margin-top:18px; display:inline-block; background:rgba(255,255,255,.16); padding:12px 14px; border-radius:16px;
+  border:1px solid rgba(255,255,255,.18); color:#e2e8f0;
+}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:18px; margin-top:24px}
+.card{
+  background:#fff; color:var(--text); border-radius:24px; padding:22px; box-shadow:0 16px 35px rgba(0,0,0,.18)
+}
+.qnum{font-size:12px; font-weight:800; letter-spacing:.09em; color:#2563eb; text-transform:uppercase}
+.question{font-size:20px; font-weight:800; line-height:1.3; margin:8px 0 8px}
+.sub{font-size:14px; color:var(--muted); margin-bottom:12px}
+.option{
+  display:block; margin:10px 0; padding:12px 14px; border:2px solid #dbeafe; border-radius:14px;
+  transition:.2s; cursor:pointer; user-select:none;
+}
+.option:hover{transform:translateY(-1px); border-color:#60a5fa}
+.option input{margin-right:10px; transform:scale(1.1)}
+.actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:24px}
+.resultPanel{
+  display:none; margin-top:24px; background:rgba(255,255,255,.13); border-radius:24px;
+  padding:24px; border:1px solid rgba(255,255,255,.18)
+}
+.resultPanel h2{margin-top:0}
+.score{font-size:30px; font-weight:900}
+.review{display:grid; grid-template-columns:1fr; gap:14px; margin-top:16px}
+.reviewItem{
+  background:rgba(255,255,255,.12); border-radius:16px; padding:16px; border:1px solid rgba(255,255,255,.14)
+}
+.ok{color:#bbf7d0}
+.bad{color:#fecaca}
+.neutral{color:#e2e8f0}
+.small{font-size:14px; line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>EU Quiz - Mehrfachauswahl</h1>
+    <p class="lead">Hier können pro Frage <strong>0 bis 4 Antworten richtig</strong> sein. Du musst jeweils genau die richtige Kombination markieren. Das Quiz hat <strong>16 Fragen</strong>.</p>
+    <div class="nav">
+      <a href="eu_lernportal_final.html">Startseite</a>
+      <a href="eu_karteikarten_swipe.html">Karteikarten</a>
+      <a href="Faktenblatt_EU_Institutionen_Final.pdf">PDF</a>
+    </div>
+    <div class="info">Bewertung: Eine Frage zählt nur dann als richtig, wenn deine Auswahl exakt stimmt.</div>
+  </section>
+
+  <form id="quizForm">
+    <div class="grid" id="quizGrid"></div>
+    <div class="actions">
+      <button class="btn" type="button" onclick="evaluateQuiz()">Quiz auswerten</button>
+      <button class="btn" type="button" onclick="resetQuiz()">Zurücksetzen</button>
+    </div>
+    <section class="resultPanel" id="resultPanel">
+      <h2>Dein Ergebnis</h2>
+      <div class="score" id="scoreText"></div>
+      <div class="small" id="scoreHint"></div>
+      <div class="review" id="reviewList"></div>
+    </section>
+  </form>
+</div>
+
+<script>
+const questions = [
+  {q:"Welche Aussagen zum Europäischen Gerichtshof stimmen?", a:["Er sorgt für die einheitliche Auslegung des EU-Rechts","Er hat seinen Sitz in Luxemburg","Er kontrolliert direkt den gesamten EU-Haushalt","Er spricht Urteile zu Rechtsfragen"], correct:[0,1,3], exp:"Der EuGH sitzt in Luxemburg, entscheidet über Rechtsfragen und sorgt für einheitliche Auslegung. Die direkte Finanzkontrolle ist Aufgabe des Rechnungshofs."},
+  {q:"Welche Aufgaben gehören zum EuGH?", a:["Vorabentscheidungsverfahren","Vertragsverletzungsverfahren","Kontrolle der Einnahmen und Ausgaben der EU","Prüfung von Nichtigkeitsklagen"], correct:[0,1,3], exp:"Zum EuGH gehören Vorabentscheidungsverfahren, Vertragsverletzungsverfahren und Nichtigkeitsklagen."},
+  {q:"Welche Aussagen zum Europäischen Rechnungshof stimmen?", a:["Er ist ein Kontrollorgan für EU-Finanzen","Er ist trotz seines Namens kein klassisches Gericht","Er sorgt für die einheitliche Anwendung des EU-Rechts","Er veröffentlicht Berichte und Empfehlungen"], correct:[0,1,3], exp:"Der Rechnungshof kontrolliert Finanzen und veröffentlicht Berichte, ist aber kein Gericht für Rechtsfragen."},
+  {q:"Was trifft auf beide Institutionen zu?", a:["Beide sitzen in Luxemburg","Beide sind EU-Institutionen","Beide kontrollieren den EU-Haushalt direkt in gleicher Weise","In beiden ist grundsätzlich jeder Mitgliedstaat vertreten"], correct:[0,1,3], exp:"Beide sind EU-Institutionen in Luxemburg und alle Mitgliedstaaten sind vertreten. Die Aufgaben sind aber nicht gleich."},
+  {q:"Welche Aussagen über das Vorabentscheidungsverfahren sind richtig?", a:["Nationale Gerichte können Fragen an den EuGH stellen","Es hilft bei der einheitlichen Auslegung des EU-Rechts","Es ist eine Haushaltsprüfung","Es stärkt die Zusammenarbeit zwischen nationalen Gerichten und dem EuGH"], correct:[0,1,3], exp:"Das Vorabentscheidungsverfahren dient der Auslegung des EU-Rechts und der Zusammenarbeit mit nationalen Gerichten."},
+  {q:"Welche Aussagen über Vertragsverletzungsverfahren stimmen?", a:["Sie betreffen mögliche Verstöße von Mitgliedstaaten gegen EU-Recht","Sie gehören zum Aufgabenbereich des EuGH","Sie sind eine Form der Finanzprüfung durch den Rechnungshof","Sie können Rechtssicherheit in der EU stärken"], correct:[0,1,3], exp:"Vertragsverletzungsverfahren betreffen Verstöße gegen EU-Recht und gehören zum EuGH."},
+  {q:"Welche Punkte beschreiben den Rechnungshof richtig?", a:["Er prüft Wirtschaftlichkeit beim Einsatz von EU-Geldern","Er kontrolliert Einnahmen und Ausgaben der EU","Er spricht Strafurteile gegen Bürger","Er stärkt Transparenz"], correct:[0,1,3], exp:"Der Rechnungshof prüft die finanzielle Verwendung von Mitteln, nicht Strafverfahren."},
+  {q:"Welche Aussagen sind richtig?", a:["Der EuGH befasst sich mit Recht","Der Rechnungshof befasst sich mit Geld und Kontrolle","Beide Institutionen machen exakt dasselbe","Der wichtigste Unterschied liegt in ihren Aufgaben"], correct:[0,1,3], exp:"EuGH = Recht, Rechnungshof = Finanzkontrolle. Genau darin liegt der Kernunterschied."},
+  {q:"Welche Aussagen über die Zusammensetzung stimmen?", a:["Beim EuGH gibt es grundsätzlich einen Richter pro Mitgliedstaat","Beim Rechnungshof gibt es grundsätzlich ein Mitglied pro Mitgliedstaat","Nur Luxemburg darf Mitglieder für beide Institutionen ernennen","Generalanwälte arbeiten beim EuGH mit"], correct:[0,1,3], exp:"Jeder Mitgliedstaat ist vertreten; Generalanwälte gibt es beim EuGH."},
+  {q:"Welche Aussagen zum EuGH und zur Rechtsstaatlichkeit sind richtig?", a:["Der EuGH stärkt Rechtssicherheit","Er verhindert, dass EU-Recht in jedem Land völlig unterschiedlich ausgelegt wird","Er ist nur für nationale Verfassungen zuständig","Er hilft dabei, EU-Regeln verbindlich zu machen"], correct:[0,1,3], exp:"Der EuGH stärkt die Rechtsstaatlichkeit durch verbindliche und einheitliche Anwendung des EU-Rechts."},
+  {q:"Welche Aussagen zum Rechnungshof und Transparenz stimmen?", a:["Er macht durch Berichte Probleme sichtbar","Er stärkt das Vertrauen in den Umgang mit EU-Geldern","Er ist für die Auslegung des Primärrechts zuständig","Er kann auf Unregelmäßigkeiten hinweisen"], correct:[0,1,3], exp:"Der Rechnungshof sorgt für Transparenz bei Finanzen, nicht für die Auslegung von Recht."},
+  {q:"Welche Aussagen passen zum Europäische Gerichtshof?", a:["Nichtigkeitsklagen","Vorabentscheidungsverfahren","Prüfung, ob Geld sparsam eingesetzt wurde","Vertragsverletzungsverfahren"], correct:[0,1,3], exp:"Die Prüfung finanzieller Sparsamkeit ist Aufgabe des Rechnungshofs, der Rest gehört zum EuGH."},
+  {q:"Welche Aussagen passen zum Europäischen Rechnungshof?", a:["Er prüft ordnungsgemäße Verwendung von EU-Mitteln","Er erstellt Prüfberichte","Er ist das oberste Organ für die Auslegung des EU-Rechts","Er achtet auf Wirtschaftlichkeit"], correct:[0,1,3], exp:"Auslegung des EU-Rechts ist Sache des EuGH."},
+  {q:"Welche Aussagen erklären gut, warum beide Institutionen wichtig sind?", a:["Sie schaffen Vertrauen in die EU","Sie helfen, Regeln und Mittel besser zu kontrollieren","Sie ersetzen alle nationalen Gerichte und Rechnungshöfe","Sie unterstützen Rechtsstaatlichkeit und Transparenz"], correct:[0,1,3], exp:"Beide stärken wichtige Grundlagen der EU, ersetzen aber nicht einfach alles auf nationaler Ebene."},
+  {q:"Welche Aussagen sind falsch und daher nicht anzukreuzen?", a:["Der Rechnungshof ist für Urteile über EU-Rechtsfragen zuständig","Der EuGH kontrolliert direkt jede Ausgabe des EU-Haushalts","Beide Institutionen sitzen in Luxemburg","Beide sind für die EU wichtig"], correct:[ ], exp:"Hier sind ausnahmsweise 0 Antworten richtig. Die ersten beiden Aussagen sind falsch, die letzten beiden auch nicht anzukreuzen, weil gefragt wird, welche Aussagen falsch sind und daher nicht anzukreuzen sind."},
+  {q:"Welche Aussagen treffen insgesamt zu?", a:["Der EuGH sorgt für einheitliches EU-Recht","Der Rechnungshof kontrolliert Finanzen","Beide Institutionen sitzen in Luxemburg","Beide tragen auf unterschiedliche Weise zum Funktionieren der EU bei"], correct:[0,1,2,3], exp:"Hier sind 4 Antworten richtig."}
+];
+
+function renderQuiz(){
+  const grid = document.getElementById('quizGrid');
+  grid.innerHTML = questions.map((item, idx) => `
+    <article class="card">
+      <div class="qnum">Frage ${idx+1}</div>
+      <div class="question">${item.q}</div>
+      <div class="sub">Mehrfachauswahl möglich</div>
+      ${item.a.map((opt, i) => `
+        <label class="option">
+          <input type="checkbox" name="q${idx}" value="${i}">
+          ${opt}
+        </label>
+      `).join('')}
+    </article>
+  `).join('');
+}
+
+function getSelected(questionIndex){
+  return Array.from(document.querySelectorAll(`input[name="q${questionIndex}"]:checked`))
+    .map(el => Number(el.value))
+    .sort((a,b)=>a-b);
+}
+function sameArray(a,b){
+  if(a.length !== b.length) return false;
+  for(let i=0;i<a.length;i++){ if(a[i] !== b[i]) return false; }
+  return true;
+}
+function evaluateQuiz(){
+  let score = 0;
+  const review = [];
+  questions.forEach((item, idx) => {
+    const selected = getSelected(idx);
+    const correct = [...item.correct].sort((a,b)=>a-b);
+    const ok = sameArray(selected, correct);
+    if(ok) score++;
+    const selectedText = selected.length ? selected.map(i => item.a[i]).join(", ") : "Keine Antwort markiert";
+    const correctText = correct.length ? correct.map(i => item.a[i]).join(", ") : "Keine Antwort ist richtig";
+    review.push(`
+      <div class="reviewItem">
+        <strong>${idx+1}. ${item.q}</strong><br>
+        <span class="${ok ? 'ok':'bad'}">${ok ? 'Richtig':'Falsch'}</span><br>
+        <span class="neutral small"><b>Deine Auswahl:</b> ${selectedText}</span><br>
+        <span class="neutral small"><b>Richtige Auswahl:</b> ${correctText}</span><br>
+        <span class="neutral small"><b>Erklärung:</b> ${item.exp}</span>
+      </div>
+    `);
+  });
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('scoreText').textContent = `${score} / ${questions.length} richtig (${pct}%)`;
+  let hint = "Weiter so.";
+  if(pct === 100) hint = "Perfekt. Du hast alles richtig.";
+  else if(pct >= 80) hint = "Sehr stark. Du kennst das Thema schon richtig gut.";
+  else if(pct >= 60) hint = "Solide Leistung. Mit den Karteikarten holst du noch mehr raus.";
+  else hint = "Mach am besten zuerst den Swipe-Lernmodus und probier das Quiz nochmal.";
+  document.getElementById('scoreHint').textContent = hint;
+  document.getElementById('reviewList').innerHTML = review.join('');
+  document.getElementById('resultPanel').style.display = 'block';
+  window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+}
+function resetQuiz(){
+  document.querySelectorAll('input[type="checkbox"]').forEach(i => i.checked = false);
+  document.getElementById('resultPanel').style.display = 'none';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+renderQuiz();
+</script>
+</body>
+</html>
